@@ -1,0 +1,46 @@
+# Dedicated Linux x64 worker VM only. Never run as the Hermes gateway user.
+[Unit]
+Description=Supervised T3 Code server for Hermes Inbox
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=hermes-t3
+Group=hermes-t3
+UMask=0077
+StateDirectory=hermes-t3
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/hermes-t3
+ExecStartPre=/usr/bin/sha256sum --check --status /opt/hermes-t3/t3.sha256
+ExecStart=/usr/bin/env -i HOME=/var/lib/hermes-t3 PATH=/opt/hermes-t3/bin:/usr/bin:/bin LANG=C.UTF-8 DO_NOT_TRACK=1 T3CODE_TELEMETRY_ENABLED=false /opt/hermes-t3/0.1.16/t3 --base-dir /var/lib/hermes-t3/server --host 127.0.0.1 --port 3773 --no-browser
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+KillMode=control-group
+StandardOutput=null
+StandardError=null
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+KeyringMode=private
+
+[Install]
+WantedBy=multi-user.target

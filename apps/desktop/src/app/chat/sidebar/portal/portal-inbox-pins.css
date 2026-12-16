@@ -1,0 +1,78 @@
+/* A compact row of shortcuts, independent of the numbered work list. Wrap crowded shelves
+   but never let them consume the entire sidebar. */
+.portal-inbox-pins {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  max-block-size: 35%;
+  overflow-y: auto;
+  margin-block-end: var(--portal-space-tight);
+}
+
+.portal-inbox-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: clamp(3.875rem, (100% - 0.5rem) / 3, 5.25rem);
+  padding: var(--portal-space-tight) 0.375rem;
+  border-radius: var(--portal-radius-tile);
+  color: var(--ui-text-secondary);
+  font-size: var(--portal-type-meta-size);
+  cursor: pointer;
+  transition: background var(--portal-motion-fast) ease-in-out;
+}
+
+.portal-inbox-pin > .truncate {
+  max-inline-size: 100%;
+}
+
+.portal-inbox-pin:hover {
+  background: var(--portal-sidebar-hover);
+  color: var(--ui-text-primary);
+}
+
+.portal-inbox-pin[aria-current='page'] {
+  background: var(--portal-sidebar-row-selected);
+  color: var(--portal-sidebar-row-selected-ink);
+}
+
+.portal-inbox-pin:focus-visible {
+  outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+  outline-offset: var(--portal-focus-ring-inset);
+}
+
+.portal-inbox-pin[aria-busy] {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.portal-inbox-pin-avatar {
+  position: relative;
+  display: flex;
+}
+
+.portal-inbox-pin-dot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 2px solid var(--portal-sidebar-background);
+  border-radius: var(--portal-radius-round);
+  background: var(--portal-text-brand);
+}
+
+.portal-inbox-pin-dot[data-tone='working'] {
+  background: var(--portal-sidebar-green);
+}
+
+.portal-inbox-pin-dot[data-tone='attention'] {
+  background: var(--portal-sidebar-amber);
+}
+
+.portal-inbox-pin-dot[data-tone='failed'] {
+  background: var(--portal-text-danger);
+}

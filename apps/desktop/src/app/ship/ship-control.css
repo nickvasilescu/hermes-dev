@@ -1,0 +1,231 @@
+/* Chat header ship control (T3-style git actions): [PR chip] [primary action | ⌄].
+   Same 30px chrome tile family as the header's other buttons, but labelled. */
+
+.ship-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  -webkit-app-region: no-drag;
+}
+
+.ship-split {
+  display: inline-flex;
+  align-items: stretch;
+  block-size: var(--portal-row-chrome);
+  border-radius: var(--portal-radius-control);
+  background-color: var(--portal-surface-chrome);
+  color: var(--portal-text-chrome);
+}
+
+.ship-split > button,
+.ship-split > span > button {
+  block-size: 100%;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ship-split > button:first-child,
+.ship-split > span:first-child > button {
+  padding-inline: 0.625rem;
+  border-start-start-radius: var(--portal-radius-control);
+  border-end-start-radius: var(--portal-radius-control);
+}
+
+.ship-split > button:last-child,
+.ship-split > span:last-child > button {
+  padding-inline: 0.375rem;
+  border-inline-start: 1px solid var(--ui-stroke-tertiary);
+  border-start-end-radius: var(--portal-radius-control);
+  border-end-end-radius: var(--portal-radius-control);
+}
+
+.ship-split button:is(:hover, [data-state='open']):not(:disabled) {
+  background-color: var(--portal-surface-chrome-hover);
+  color: var(--ui-text-primary);
+}
+
+.ship-split[data-busy] {
+  color: var(--ui-text-secondary);
+}
+
+/* Semantic urgency tints (T3/bb hierarchy): destructive = conflicts/failing CI,
+   ready = mergeable PR or brief inline success, warning = changes requested,
+   action = active git step, quiet = up-to-date or passively waiting. */
+.ship-split[data-tone='destructive'] {
+  background-color: color-mix(in srgb, var(--ui-red) 14%, var(--portal-surface-chrome));
+  color: var(--ui-red);
+}
+
+.ship-split[data-tone='destructive'] button:is(:hover, [data-state='open']):not(:disabled) {
+  background-color: color-mix(in srgb, var(--ui-red) 22%, var(--portal-surface-chrome));
+  color: var(--ui-red);
+}
+
+.ship-split[data-tone='destructive'] > button:last-child,
+.ship-split[data-tone='destructive'] > span:last-child > button {
+  border-inline-start-color: color-mix(in srgb, var(--ui-red) 26%, transparent);
+}
+
+.ship-split[data-tone='ready'] {
+  background-color: color-mix(in srgb, var(--ui-green) 14%, var(--portal-surface-chrome));
+  color: var(--ui-green);
+}
+
+.ship-split[data-tone='ready'] button:is(:hover, [data-state='open']):not(:disabled) {
+  background-color: color-mix(in srgb, var(--ui-green) 22%, var(--portal-surface-chrome));
+  color: var(--ui-green);
+}
+
+.ship-split[data-tone='ready'] > button:last-child,
+.ship-split[data-tone='ready'] > span:last-child > button {
+  border-inline-start-color: color-mix(in srgb, var(--ui-green) 26%, transparent);
+}
+
+.ship-split[data-tone='warning'] {
+  background-color: color-mix(in srgb, var(--portal-sidebar-amber) 14%, var(--portal-surface-chrome));
+  color: var(--portal-sidebar-amber);
+}
+
+.ship-split[data-tone='warning'] button:is(:hover, [data-state='open']):not(:disabled) {
+  background-color: color-mix(in srgb, var(--portal-sidebar-amber) 22%, var(--portal-surface-chrome));
+  color: var(--portal-sidebar-amber);
+}
+
+.ship-split[data-tone='action'] {
+  background-color: var(--portal-surface-chrome-hover);
+  color: var(--ui-text-primary);
+}
+
+.ship-split[data-tone='quiet'] {
+  color: var(--ui-text-tertiary);
+}
+
+.ship-elapsed {
+  margin-inline-start: 0.25rem;
+  color: var(--ui-text-tertiary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship-pr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  block-size: var(--portal-row-chrome);
+  padding-inline: 0.5rem;
+  border-radius: var(--portal-radius-control);
+  background-color: var(--portal-surface-chrome);
+  color: var(--portal-text-chrome);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ship-pr-chip:is(:hover, [data-state='open']) {
+  background-color: var(--portal-surface-chrome-hover);
+  color: var(--ui-text-primary);
+}
+
+.ship-pr-chip[data-pr-state='open'] .codicon {
+  color: var(--ui-green);
+}
+
+.ship-pr-chip[data-pr-state='draft'] .codicon {
+  color: var(--ui-text-quaternary);
+}
+
+.ship-pr-chip[data-pr-state='merged'] .codicon {
+  color: var(--ui-purple);
+}
+
+.ship-pr-chip[data-pr-state='closed'] .codicon {
+  color: var(--ui-red);
+}
+
+/* CI dot, shared by the header chip, PR tags and Inbox cards. */
+.ship-checks-dot {
+  display: inline-block;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  flex: none;
+  border-radius: 999px;
+  background-color: var(--ui-text-quaternary);
+}
+
+.ship-checks-dot[data-checks='success'] {
+  background-color: var(--ui-green);
+}
+
+.ship-checks-dot[data-checks='failure'] {
+  background-color: var(--ui-red);
+}
+
+.ship-checks-dot[data-checks='pending'] {
+  background-color: var(--ui-yellow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ship-checks-dot[data-checks='pending'] {
+    animation: ship-checks-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes ship-checks-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ship-menu-reason {
+  display: block;
+  max-inline-size: 16rem;
+  color: var(--ui-text-tertiary);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  white-space: normal;
+}
+
+.ship-pr-card {
+  display: flex;
+  inline-size: 22rem;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.ship-pr-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+}
+
+.ship-pr-card-checks {
+  display: flex;
+  max-block-size: 12rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+
+.ship-pr-card-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+}
+
+.ship-pr-card-check a {
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ship-pr-card-check a:hover {
+  color: var(--ui-text-primary);
+  text-decoration: underline;
+}

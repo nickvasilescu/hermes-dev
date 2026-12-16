@@ -1,0 +1,11 @@
+{
+  "revision": "e6d44cecc241c56f43027fdae2b35973043fbccb",
+  "sha256": {
+    "DiffStatLabel.generated.tsx": "eb9c7837cdc41e4908d49fa840a9c447ece3a20f2ae6fbbdfecb0876a99a1e67",
+    "LICENSE.txt": "935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43",
+    "checkpoint.generated.ts": "ade0d3b1f57a45ec21733db66607c08e9d2b7250ed41e0a8eedad3b6844d94f7",
+    "diffFileOrder.generated.ts": "9a49f1bf86bbe202a1a8efe711be2f9eceb6aab919fe2eb9ad06ed4818db9477",
+    "progress.generated.ts": "c5f8c5549b7a98b36778352cebf8e1f670ef364df9a23ff3fdfe0b7efe25b37a",
+    "status.generated.ts": "7d11017b4558b19bc3e1249486ee31a77d84357f5e094afdfb46a0936b744bb6"
+  }
+}

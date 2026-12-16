@@ -1,0 +1,198 @@
+/* A new chat's landing, after T3 Code (landing-workspace.tsx): one centred question naming the
+   project, a quiet line under it, the composer as a roomy two-row card, and the context row under
+   the card. Scoped by the heading's presence in the dock, so a chat under way is untouched. */
+
+:root[data-shell='portal'] .landing-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: var(--portal-page-rhythm);
+  padding-inline: 5px;
+  text-align: center;
+}
+
+/* Under a newcomer's welcome or check-in: only the quiet line, tucked up to the greeting. */
+:root[data-shell='portal'] .landing-workspace[data-under-greeting] {
+  margin-block: -0.5rem 1rem;
+}
+
+:root[data-shell='portal'] .landing-heading {
+  color: var(--portal-text-primary);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* A name in the heading (the project, or the agent with several) is the picker itself: same type,
+   a step brighter in weight, underlined only on hover or while its menu is open. */
+:root[data-shell='portal'] .landing-heading-link {
+  padding: 0;
+  border: 0;
+  border-radius: var(--portal-radius-surface);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--portal-weight-medium);
+  letter-spacing: inherit;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  transition: text-decoration-color var(--portal-motion-fast) var(--portal-ease);
+}
+
+:root[data-shell='portal'] :is(.landing-heading-link, .landing-subline-link):is(:hover, [aria-expanded='true']) {
+  text-decoration-color: currentColor;
+}
+
+:root[data-shell='portal'] :is(.landing-heading-link, .landing-subline-link, .landing-context-pill):focus-visible {
+  outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+  outline-offset: var(--portal-focus-ring-outset);
+}
+
+:root[data-shell='portal'] .landing-subline {
+  margin: 0;
+  color: var(--portal-text-tertiary);
+  font-family: var(--portal-font-body);
+  font-size: var(--portal-type-body-size);
+  line-height: 1.5;
+}
+
+:root[data-shell='portal'] .landing-subline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+}
+
+:root[data-shell='portal'] .landing-subline .landing-heading-link,
+:root[data-shell='portal'] .landing-subline-link[data-strong] {
+  color: var(--portal-text-primary);
+  font-weight: var(--portal-weight-medium);
+}
+
+:root[data-shell='portal'] .landing-workspace-note {
+  padding: 1rem;
+  color: var(--ui-text-tertiary);
+  font-size: var(--portal-type-meta-size);
+  text-align: center;
+}
+
+/* A newcomer's welcome centres with the question it stands in for. */
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  .discovery-landing-greeting[data-moment] {
+  align-items: center;
+  text-align: center;
+}
+
+/* The card: the field on its own roomy row, `+` and the tools on the row under it. */
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  .portal-composer-body:not([data-dictating], [data-voice-active]) {
+  --composer-input-min-height: 3.5rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'q q q'
+    'chips chips chips'
+    'field field field'
+    'add . tools';
+  row-gap: 2px;
+}
+
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  .portal-composer-body:not([data-dictating], [data-voice-active])
+  .portal-composer-field {
+  align-items: flex-start;
+  padding: 4px 6px 2px;
+}
+
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  .portal-composer-body:not([data-dictating], [data-voice-active])
+  [data-slot='composer-rich-input'] {
+  padding: 4px 2px;
+}
+
+/* The card's coding rail repeats the folder and branch the context row names: a new chat says them
+   once, under the card. The rail and its handle come back with the first turn. */
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  :is([data-slot='composer-surface'] > .status-drawer, [data-slot='status-drawer-toggle']) {
+  display: none;
+}
+
+/* The prompt sits on the field's first line, where typing starts, not mid-card. */
+:root[data-shell='portal']
+  [data-slot='composer-dock']:has(> [data-slot='landing-workspace'])
+  .portal-composer-body:not([data-dictating], [data-voice-active])
+  .portal-composer-placeholder {
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  margin-top: 0;
+}
+
+/* Under the card: folder at the start, branch and approval mode at the end. Last in the dock by
+   order, so it follows the composer without the composer knowing. */
+:root[data-shell='portal'] .landing-context {
+  display: flex;
+  order: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 5px 0;
+  color: var(--portal-text-tertiary);
+  font-size: var(--portal-type-compact-size);
+}
+
+:root[data-shell='portal'] .landing-context-gap {
+  flex: 1;
+}
+
+:root[data-shell='portal'] .landing-context-pill,
+:root[data-shell='portal'] .landing-context [data-testid='composer-approval-pill'] {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 18rem;
+  height: 1.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--portal-radius-surface);
+  background: none;
+  color: var(--portal-text-tertiary);
+  cursor: pointer;
+  font-family: var(--portal-font-body);
+  font-size: var(--portal-type-compact-size);
+}
+
+:root[data-shell='portal']
+  :is(.landing-context-pill, .landing-context [data-testid='composer-approval-pill']):is(
+    :hover,
+    [aria-expanded='true']
+  ) {
+  background: var(--chrome-action-hover);
+  color: var(--portal-text-primary);
+}
+
+/* A `chat.empty` plugin that owns the empty stage owns its heading too (stage.css). */
+:root[data-shell='portal'] [data-chat-landing='true']:has([data-chat-empty-host]:not(:empty)) .landing-workspace {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  :root[data-shell='portal'] .landing-workspace {
+    margin-block-end: 1rem;
+  }
+
+  :root[data-shell='portal'] .landing-heading {
+    font-size: var(--portal-type-display-lg-size);
+  }
+}

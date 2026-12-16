@@ -1,0 +1,40 @@
+# Supervised T3 Inbox
+
+Hermes Dev keeps personal chat, memory, skills and native integrations. New delegated work from the canonical Bot Chat, the redesigned Inbox and authorized personal Photon commands uses one external T3 environment per owner. No Hermes worker or transcript mirror is created. Existing Hermes conversations remain Hermes conversations. There is no background migration or fallback if T3 is offline.
+
+## Worker boundary (operator only)
+
+Use a dedicated, trusted Linux x64 worker VM for one owner and trust domain. Do not run T3 under the gateway account or on the personal computer. Do not mount the Hermes home, the serving checkout, agent sockets, browser profiles or the Mac. Do not forward SSH agents, device access, cloud metadata, host MCP servers or gateway ports into the VM. Enforce network restrictions at the VM boundary. A Git worktree is **not** a sandbox: T3 can share a provider process between native threads (notably Codex), and worktrees share Git objects. Use separate environments for mutually untrusted work. If this isolation is unavailable, do not pair.
+
+The sample [systemd unit](../scripts/fork/t3-worker/hermes-t3.service) belongs on the isolated VM only. It runs the server in the foreground as an unprivileged `hermes-t3` user/group, empties the inherited environment, binds only loopback, disables telemetry, suppresses raw output, restarts on failure and stops its process group. It does not install or start anything on its own. Review it against the destination operating system and provider sandbox requirements. In particular:
+
+- Provision the complete trusted T3 Code **0.1.16** Linux x64 distribution at `/opt/hermes-t3/0.1.16/`, including its sibling libraries. Keep `/opt/hermes-t3` root-owned and read-only to the service. The [startup check](../scripts/fork/t3-worker/t3.sha256) goes at `/opt/hermes-t3/t3.sha256`; it pins the executable, not the rest of the distribution. Verify the distribution independently. Use `systemd-analyze verify --man=no scripts/fork/t3-worker/hermes-t3.service` for syntax, not as proof of runtime isolation.
+- Use `/var/lib/hermes-t3` as the worker account's home, `/var/lib/hermes-t3/server` as the T3 base directory and `/opt/hermes-t3/bin` for trusted native provider executables. Provision only approved repositories inside the writable worker state. Register the project in T3, review setup hooks, disable device and unrelated integrations, and use supervised provider policies. Work starts in T3 worktrees based on the worker's `HEAD`, not on a gateway path.
+- Use only provider-supported authentication in the worker account. Never transfer a personal provider credential or enable API billing as a fallback. For the default route, T3 must report the official `antigravity` driver and instance, authenticated `oauth-personal`, a bound identity, recent non-exhausted `gemini-5h` and `gemini-weekly` windows, and `gemini-4-neon` with `thought_level=xhigh`. The catalog is not proof of a provider turn. Verify the actual native session, effort, human denial and continuation separately before activation.
+- The gateway must reach this exact server through a private authenticated loopback forward to the VM's `127.0.0.1:3773`. Use a trusted host and dedicated local port; never publish the listener. Environment ID and version checks are not authentication of the forwarding endpoint.
+
+## Pairing and health
+
+Use a private terminal as the operator. Confirm the environment ID and project ID independently in T3. Issue a one-time code (`t3 auth pairing create`) and a separate short-lived scoped session (`t3 auth session issue`) against the same worker base directory. For **each** specify `--base-dir /var/lib/hermes-t3/server --scope orchestration:read --scope orchestration:operate` and an appropriate `--ttl` (the isolated tests use `15m`). Do not paste credentials in chat, command arguments, environment variables or logs. Do not reuse a full-access session. The T3 scopes cover the environment; the gateway further restricts projects, provider accounts, owners and operations.
+
+From the activated Hermes checkout in the intended profile, replace these non-secret placeholders:
+
+```sh
+python -m gateway.orchestration.t3.setup pair --isolated --port LOCAL_PORT --environment ENVIRONMENT_ID --project PROJECT_ID --provider antigravity
+python -m gateway.orchestration.t3.setup health
+```
+
+`--isolated` is an operator attestation, not a VM provisioner. The two prompts are for the supervised code and scoped session, not the provider login. Repeat `--project` or `--provider` only for deliberately approved IDs. Health checks the environment, orchestration protocol 2, supervised MCP grant, live provider identity and workspace roots. `default_available=False` does not authorize substitution. Revoke compromised or retired grants on T3; re-pair explicitly after expiry. Do not delete receipts to retry an action.
+
+## Operation and recovery
+
+- Select **New task · T3**, project, provider, title and instructions. Only a unique official Neon xhigh catalog entry is preselected. Explicit choices are revalidated at dispatch. Bot Chat uses `work_thread`; an old `session_id` is not a T3 `thread_id`.
+- **Steer** targets an active native turn; **Queue** requests a separate run. Acceptance is not proof of uptake. **Stop** targets one run and holds the queue. **Resume · Queue** releases verified queued work without resending the cancelled instructions. For an interruption without queued work, type the next instruction to resume. Review changes before settling. Snooze hides a task for an hour; use **Filed** to wake or reopen it.
+- **Approve once** and **Deny** are for a live, supervised request; **Answer** is for questions. Unsupported or no-longer-live requests require review, not a message masquerading as a decision. The UI displays a bounded public timeline and checkpoint diffs, not private reasoning or raw tool payloads. Files in a diff are never opened on the viewer's machine.
+- Existing authorized direct personal iMessages can use `Inbox start Title: instructions`, `Inbox status`, and `Inbox steer REF: text`, `Inbox queue REF: text` or `Inbox stop REF`. A direct reply to a delivered current notice can omit `REF`. Never approve via messaging. Desktop-only follow-ups do not redirect completion to an older origin. No automatic reaction is required.
+- `session.t3` uses [pinned client sources](t3-client-source.md) for display. The gateway speaks MCP for discovery, launch, read, queue, ordinary filing and milestone polling. Authenticated T3 V2 snapshots, subscriptions, review and narrow commands cover operations such as exact interruption and settlement where MCP lacks a run precondition. Events invalidate state; recovery reads T3, never replays a log of actions. After an uncertain write, check the actual thread before doing anything else. T3 0.1.16's MCP queue and ordinary filing calls are thread-scoped; avoid concurrent external writers to the same thread.
+- `t3-inbox.json` holds grants; `t3-links.json` holds scoped identities, intent digests and delivery receipts. Both and their `.tmp` staging names are confidential. A leftover stage blocks publication. Reconcile with T3 and review the interrupted write privately before operator recovery; never move these files to another profile. Photon delivery with an unknown outcome is not silently retried.
+
+## Offline integration verification
+
+Use the normal Hermes test environment with Node 26, pnpm 12 and installed Desktop dependencies. Put the complete pinned distribution's `0.1.16` directory on the test PATH. `scripts/run_tests.sh tests/gateway/orchestration/test_t3*.py -j 2` verifies the executable digest and launches disposable loopback servers, disposable gateway profiles, a ticketed gateway and a headless React renderer. The app-server, Bot Chat model endpoint and messaging delivery are offline test peers. Verify the tests actually ran: missing T3 skips opt-in integration cases. These tests do not contact a subscription, send messages, install the unit or prove production isolation.

@@ -1,0 +1,75 @@
+/* First-class Plan Card + Detected Plan Action Bar (after T3 ProposedPlanCard + bb PlanReview). */
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ui-stroke-tertiary);
+  background-color: color-mix(in srgb, var(--ui-bg-tertiary) 45%, transparent);
+  padding: 0.875rem 1rem;
+}
+
+.plan-card-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.plan-card-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--ui-accent) 14%, transparent);
+  color: var(--ui-accent);
+}
+
+.plan-card-body {
+  position: relative;
+  min-width: 0;
+}
+
+.plan-card-body[data-collapsed='true'] {
+  max-block-size: 15rem;
+  overflow: hidden;
+}
+
+.plan-card-fade {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 4rem;
+  background: linear-gradient(to top, var(--ui-chat-surface-background) 10%, transparent);
+}
+
+.plan-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--ui-stroke-tertiary);
+  padding-top: 0.625rem;
+}
+
+.plan-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--ui-stroke-tertiary);
+  background-color: color-mix(in srgb, var(--ui-bg-tertiary) 40%, transparent);
+  padding: 0.5rem 0.75rem;
+}

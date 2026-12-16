@@ -1,0 +1,8 @@
+/* Fork-only (FORK.md). Simple mode's floating band pushes its pane toggle to the trailing edge with an
+   auto margin; with the drawer toggle in front of it, the drawer toggle takes the push and the
+   right-panel toggle sits beside it instead of splitting the band's free space. */
+:root[data-shell='portal']
+  [data-slot='portal-terminal-drawer-toggle'].portal-simple-panel-toggle
+  ~ .portal-simple-panel-toggle {
+  margin-inline-start: 0;
+}

@@ -1,0 +1,14 @@
+/* Fork-only (FORK.md): the rail foot's Usage row reuses the Routines dot (portal-shell.css) and
+   only recolours it: amber while a plan runs low, red once one is out. */
+
+:root[data-shell='portal'] .portal-nav-row-dot[data-usage-tone='warn'] {
+  background-color: var(--portal-status-attention);
+}
+
+:root[data-shell='portal'] .usage-rail-count {
+  color: var(--portal-status-attention);
+}
+
+:root[data-shell='portal'] [data-slot='global-nav-usage'][data-tone='danger'] .usage-rail-count {
+  color: var(--portal-text-danger);
+}

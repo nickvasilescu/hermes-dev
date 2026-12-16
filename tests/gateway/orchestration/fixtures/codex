@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Offline Codex app-server protocol fixture for disposable T3 integration tests only."""
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+if '--version' in sys.argv:
+    print('codex-cli 0.160.0')
+    sys.exit()
+if 'app-server' not in sys.argv:
+    sys.exit(1)
+
+assert not {'HERMES_HOME', 'HERMES_RUNTIME_DIR', 'SSH_AUTH_SOCK', 'OPENAI_API_KEY', 'DISPLAY'} & os.environ.keys()
+
+
+def emit(**data):
+    print(json.dumps(data), flush=True)
+
+
+def notify(method, **data):
+    emit(method=method, params={'threadId': thread, 'turnId': turn, **data})
+
+
+def finish(text):
+    item = dict(type='agentMessage', id=str(uuid.uuid4()), text=text)
+    notify('item/started', item=item, startedAtMs=1)
+    notify('item/agentMessage/delta', itemId=item['id'], delta=text)
+    notify('item/completed', item=item, completedAtMs=2)
+    notify('turn/completed', turn=dict(id=turn, status='completed', items=[item]))
+
+
+model = dict(id='fixture', model='fixture', displayName='Offline fixture', description='Offline',
+             supportedReasoningEfforts=[{'reasoningEffort': 'high', 'description': 'high'}],
+             defaultReasoningEffort='high', isDefault=True, hidden=False, inputModalities=['text'])
+requests = {}
+workspaces = {}
+for line in sys.stdin:
+    frame = json.loads(line)
+    method = frame.get('method', '')
+    p = frame.get('params') or {}
+    if 'id' not in frame:
+        continue
+    if not method:
+        thread, turn, cwd = requests.pop(frame['id'])
+        if 'choice' in frame.get('result', {}).get('answers', {}):
+            answer = frame['result']['answers']['choice']['answers'][0]
+            finish('Handback: ' + answer)
+            continue
+        if 'answers' in frame.get('result', {}):
+            answer = frame['result']['answers']['format']['answers']
+            finish('Chose compact' if answer == ['Compact'] else 'Unexpected answer')
+            continue
+        approved = frame.get('result', {}).get('decision') == 'accept'
+        if approved:
+            (cwd / 'allowed.txt').write_text('permitted\n', encoding='utf-8')
+        finish('Written' if approved else 'Denied')
+        continue
+    response = {
+        'initialize': {'userAgent': 'codex-cli/0.160.0', 'platformFamily': 'unix', 'platformOs': 'linux',
+                       'codexHome': str(Path.home())},
+        'account/read': {'account': {'type': 'chatgpt', 'email': 'fixture@example.invalid', 'planType': 'pro'},
+                         'requiresOpenaiAuth': False},
+        'model/list': {'data': [model], 'nextCursor': None},
+        'config/read': {'config': {}, 'origins': {}},
+        'skills/list': {'data': []},
+        'mcpServerStatus/list': {'data': [], 'nextCursor': None},
+    }.get(method, {})
+    if method in ('thread/start', 'thread/resume', 'thread/read'):
+        thread = p.get('threadId') or str(uuid.uuid4())
+        record_path = Path.home() / str(uuid.UUID(thread))
+        if method == 'thread/start':
+            cwd = Path(p.get('cwd') or Path.cwd()).resolve()
+            record_path.write_text(str(cwd), encoding='utf-8')
+        else:
+            cwd = Path(record_path.read_text(encoding='utf-8'))
+            assert not p.get('cwd') or Path(p['cwd']).resolve() == cwd
+        assert workspaces.setdefault(thread, cwd) == cwd
+        response = dict(thread={'id': thread, 'cwd': str(cwd), 'turns': [], 'status': {'type': 'idle'},
+                                'cliVersion': '0.160.0', 'createdAt': 1, 'updatedAt': 1, 'ephemeral': False,
+                                'projectId': None, 'sessionId': thread, 'modelProvider': 'openai',
+                                'preview': '', 'source': 'cli'}, approvalsReviewer='user',
+                        model=p.get('model') or 'fixture', modelProvider='openai', cwd=str(cwd),
+                        approvalPolicy='on-request', sandbox={'type': 'readOnly'}, reasoningEffort='high')
+    if method == 'turn/start':
+        assert p['approvalPolicy'] == 'untrusted' and p['approvalsReviewer'] == 'user'
+        assert p['sandboxPolicy']['type'] == 'readOnly'
+        assert p['model'] == 'fixture' and p['effort'] == 'high'
+        turn = str(uuid.uuid4())
+        thread = p['threadId']
+        cwd = workspaces[thread]
+        assert not p.get('cwd') or Path(p['cwd']).resolve() == cwd
+        response = {'turn': {'id': turn, 'status': 'inProgress', 'items': []}}
+    if method == 'turn/steer':
+        assert p['threadId'] == thread and p['expectedTurnId'] == turn
+        # Without the native clientId acknowledgement T3 requeues an unread steer.
+        record = dict(type='userMessage', id=str(uuid.uuid4()), clientId=p['clientUserMessageId'],
+                      content=[dict(type='text', text=x['text'], text_elements=[]) for x in p['input']])
+        notify('item/started', item=record, startedAtMs=1)
+        notify('item/completed', item=record, completedAtMs=2)
+        response = {'turnId': turn}
+    emit(id=frame['id'], result=response)
+    if method == 'turn/steer' and 'FINISH_NOW' in str(p['input']):
+        finish('Steered')
+    if method == 'turn/interrupt':
+        thread, turn = p['threadId'], p['turnId']
+        notify('turn/completed', turn={'id': turn, 'status': 'interrupted', 'items': []})
+    if method == 'turn/start':
+        notify('turn/started', **response)
+        text = str(p['input'])
+        if 'ASK_DESK' in text:
+            key = str(uuid.uuid4())
+            requests[key] = thread, turn, cwd
+            emit(method='item/tool/requestUserInput', id=key,
+                 params=dict(itemId=key, threadId=thread, turnId=turn, isBlocking=True, questions=[dict(
+                     id='choice', header='Computer', question='hermes.computer.layout', isOther=False,
+                     isSecret=False, options=[dict(label=x, description=x) for x in ['Returned', 'Skipped']])]))
+        elif 'ASK_TOOL' in text:
+            key = str(uuid.uuid4())
+            requests[key] = thread, turn, cwd
+            emit(method='item/commandExecution/requestApproval', id=key,
+                 params=dict(itemId=key, threadId=thread, turnId=turn, startedAtMs=1,
+                             command='write allowed.txt', cwd=str(cwd)))
+        elif 'ASK_INPUT' in text:
+            key = str(uuid.uuid4())
+            requests[key] = thread, turn, cwd
+            question = dict(id='format', header='Format', question='Pick report style', isOther=False, isSecret=False,
+                            options=[dict(label=label, description=label) for label in ('Compact', 'Detailed')])
+            emit(method='item/tool/requestUserInput', id=key,
+                 params=dict(itemId=key, threadId=thread, turnId=turn, isBlocking=True, questions=[question]))
+        elif 'WAIT_HERE' not in text:
+            finish('Fixture response')

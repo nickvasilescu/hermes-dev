@@ -1,0 +1,61 @@
+/* Floating highlight-to-quote toolbar over assistant replies and Plan cards (after T3). It floats over
+   reply text, so its fill is solid, never a translucent tint the words show through. */
+
+.selection-quote-pill {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--ui-stroke-secondary);
+  background-color: var(--ui-bg-elevated);
+  padding: 0.2rem 0.25rem;
+  box-shadow: var(--shadow-nous);
+  transform: translate(-50%, -100%);
+  user-select: none;
+}
+
+/* The redesign's floating-menu surface: the model picker's opaque fill, rim and drop shadow. */
+:root[data-shell='portal'] .selection-quote-pill {
+  border-color: var(--portal-stroke-floating-menu);
+  background-color: var(--portal-surface-floating);
+  box-shadow: var(--portal-shadow-floating);
+}
+
+.selection-quote-pill[data-placement='below'] {
+  transform: translate(-50%, 0);
+}
+
+.selection-quote-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ui-text-primary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.selection-quote-btn:hover {
+  background-color: var(--chrome-action-hover);
+}
+
+:root[data-shell='portal'] .selection-quote-btn:hover {
+  background-color: var(--portal-surface-floating-hover);
+}
+
+.selection-quote-btn[data-kind='icon'] {
+  padding-inline: 0.4rem;
+  color: var(--ui-text-secondary);
+}
+
+.selection-quote-divider {
+  inline-size: 1px;
+  block-size: 0.875rem;
+  background-color: var(--ui-stroke-tertiary);
+}

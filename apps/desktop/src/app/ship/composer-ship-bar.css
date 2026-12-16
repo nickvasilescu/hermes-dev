@@ -1,0 +1,134 @@
+/* Compact bb-style git & PR bar docked inside the composer status tray. */
+
+.composer-ship-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--ui-text-secondary);
+}
+
+.composer-ship-segment {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.3125rem;
+  border-radius: 0.375rem;
+  padding: 0.1875rem 0.375rem;
+  color: var(--ui-text-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.composer-ship-segment:hover {
+  background-color: var(--chrome-action-hover);
+  color: var(--ui-text-primary);
+}
+
+.composer-ship-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.composer-ship-tally-add {
+  color: var(--ui-green);
+}
+
+.composer-ship-tally-remove {
+  color: var(--ui-red);
+}
+
+.composer-ship-pr-icon[data-pr-state='open'] {
+  color: var(--ui-green);
+}
+
+.composer-ship-pr-icon[data-pr-state='draft'] {
+  color: var(--ui-text-quaternary);
+}
+
+.composer-ship-pr-icon[data-pr-state='merged'] {
+  color: var(--ui-purple);
+}
+
+.composer-ship-pr-icon[data-pr-state='closed'] {
+  color: var(--ui-red);
+}
+
+.composer-ship-step[data-tone='danger'] {
+  color: var(--ui-red);
+}
+
+.composer-ship-step[data-tone='warning'] {
+  color: var(--portal-sidebar-amber);
+}
+
+.composer-ship-step[data-tone='ready'] {
+  color: var(--ui-green);
+}
+
+.composer-ship-step[data-tone='running'] {
+  color: var(--ui-text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer-ship-step[data-tone='running'] {
+    animation: composer-ship-running 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes composer-ship-running {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.composer-ship-cta {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: 0.3125rem;
+  border-radius: 0.375rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.725rem;
+  font-weight: 500;
+  background-color: var(--chrome-action-hover);
+  color: var(--ui-text-primary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.composer-ship-cta:hover:not(:disabled) {
+  background-color: var(--portal-surface-chrome-hover);
+}
+
+.composer-ship-cta:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.composer-ship-cta[data-tone='destructive'] {
+  background-color: color-mix(in srgb, var(--ui-red) 14%, transparent);
+  color: var(--ui-red);
+}
+
+.composer-ship-cta[data-tone='destructive']:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ui-red) 22%, transparent);
+}
+
+.composer-ship-cta[data-tone='ready'] {
+  background-color: color-mix(in srgb, var(--ui-green) 15%, transparent);
+  color: var(--ui-green);
+}
+
+.composer-ship-cta[data-tone='ready']:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ui-green) 24%, transparent);
+}
+
+.composer-ship-cta[data-tone='warning'] {
+  background-color: color-mix(in srgb, var(--portal-sidebar-amber) 14%, transparent);
+  color: var(--portal-sidebar-amber);
+}

@@ -1,0 +1,124 @@
+[data-slot='turn-header'],
+.turn-signal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ui-text-secondary);
+  font-size: var(--conversation-caption-font-size);
+  line-height: 1.55;
+}
+
+[data-slot='turn-header'] {
+  font-variant-numeric: tabular-nums;
+  padding: 0.25rem 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--ui-stroke-tertiary);
+}
+
+[data-slot='turn-live-activity'] > .turn-signal,
+[data-slot='turn-live-activity'] > [data-slot='turn-step'] > .turn-signal {
+  padding-inline: 0.25rem;
+}
+
+button.turn-signal {
+  cursor: pointer;
+  text-align: start;
+}
+
+[data-slot='turn-step'] .turn-signal > :first-child,
+[data-slot='turn-live-activity'] .turn-signal > :first-child {
+  flex: none;
+  opacity: 0.72;
+}
+
+.turn-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.turn-chevron {
+  opacity: 0;
+  transition: transform 180ms ease-out;
+}
+
+.turn-signal:is(:hover, :focus-visible, [aria-expanded='true']) .turn-chevron {
+  opacity: 1;
+}
+
+[data-slot='turn-header'] .turn-chevron {
+  opacity: 1;
+}
+
+.turn-signal[aria-expanded='true'] .turn-chevron {
+  transform: rotate(90deg);
+}
+
+.turn-details {
+  max-height: min(24rem, 50dvh);
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--ui-stroke-tertiary);
+  overflow: auto;
+  overscroll-behavior-y: auto;
+  user-select: text;
+}
+
+[data-slot='aui_assistant-message-root']:has(> [data-slot='turn-empty-message']):not(
+    :has([data-slot='aui_changed-files'], [data-slot='aui_detected-plan-bar'])
+  ),
+[data-slot='turn-live-activity']:empty {
+  display: none;
+}
+
+/* A code card is already a streaming block. Avoid a second entrance and
+   looping glow without changing reasoning, tool output or classic cards. */
+:root[data-shell='portal'] .aui-md.aui-reply [data-slot='code-card'][data-streaming='true'] {
+  animation: none;
+}
+
+.turn-shine:not(.turn-preview) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@keyframes turn-shine {
+  from {
+    background-position:
+      -4.5rem 0,
+      0 0;
+  }
+  to {
+    background-position:
+      calc(100% + 4.5rem) 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-renderer-animations-paused]) [data-slot='turn-live-activity'][data-seen] .turn-shine {
+    background-image:
+      linear-gradient(to right, transparent, var(--ui-text-primary), transparent),
+      linear-gradient(var(--ui-text-secondary), var(--ui-text-secondary));
+    background-size:
+      4.5rem 100%,
+      100% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: turn-shine 2.2s steps(30) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-chevron {
+    transition: none;
+  }
+}

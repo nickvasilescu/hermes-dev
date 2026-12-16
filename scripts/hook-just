@@ -1,0 +1,19 @@
+#!/bin/sh
+# `just` for a git-hook job (`{just}` in lefthook.yml), resolved only once lefthook has
+# matched staged files to the job: a commit no job matches never sets up an environment.
+# Keep the hook context even if a Just recipe calls the environment runner later.
+export __HERMES_GIT_HOOK=1
+# GUI clients inherit a live profile, not the worktree's activated shell. Only a
+# trusted clone can opt into setup. Keep the tool cache across trees, but let
+# git worktree remove reclaim each tree's PM state along with its Git directory.
+if { [ -z "${HERMES_HOME:-}" ] || [ -z "${HERMES_RUNTIME_DIR:-}" ]; } &&
+    [ "$(git config --local --bool --get hermes.isolatedHooks)" = true ]; then
+    git_dir=$(git rev-parse --absolute-git-dir) || exit 1
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+    export HERMES_HOME="$git_dir/hermes-hooks/home" HERMES_RUNTIME_DIR="$common/hermes-hooks/tools"
+    # The parent launcher may have disabled the checkout imports PM needs.
+    unset PYTHONSAFEPATH
+elif command -v just >/dev/null 2>&1; then
+    exec just "$@"
+fi
+exec "$(dirname "$0")/run-in-hermes-env" just "$@"

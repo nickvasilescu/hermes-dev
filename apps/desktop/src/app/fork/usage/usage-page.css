@@ -1,0 +1,215 @@
+/* Fork-only (FORK.md): the Usage page. The frame copies the Library's (library.css): the page owns
+   one scroller, its column is the page stage contract's (portal-pages.css), and every value reads
+   a token. */
+
+.usage-page {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.usage-stage {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding-block: var(--portal-page-top) var(--portal-page-end-space);
+  overflow-y: auto;
+}
+
+/* The first row under the tab bar, and every row after another, stacks one page rhythm apart. */
+.usage-stage > .portal-page-sticky-bar + * {
+  margin-top: var(--portal-page-rhythm);
+}
+
+.usage-stage
+  > :not(.portal-page-header, .portal-page-header-sentinel, .portal-page-sticky-bar)
+  + :not(.portal-page-header-sentinel, .portal-page-sticky-bar) {
+  margin-top: var(--portal-page-rhythm);
+}
+
+.usage-updated {
+  color: var(--portal-text-tertiary);
+  font-size: var(--portal-type-caption-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.usage-refresh[data-busy] svg {
+  /* token-exempt: a spinner's turn is a loop period, not a transition; the motion scale has no loop */
+  animation: usage-spin 1s linear infinite;
+}
+
+@keyframes usage-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ── A provider: its heading, then one card of accounts and windows ── */
+
+.usage-provider-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--portal-space-tight);
+}
+
+.usage-provider-card {
+  display: grid;
+  gap: var(--portal-space-compact);
+  padding-block: var(--portal-space-compact);
+}
+
+.usage-provider-limited {
+  color: var(--portal-status-attention);
+  font-size: var(--portal-type-compact-size);
+}
+
+.usage-account {
+  display: grid;
+  gap: var(--portal-space-tight);
+}
+
+.usage-account + .usage-account {
+  padding-top: var(--portal-space-compact);
+  border-top: 1px solid var(--ui-stroke-tertiary);
+}
+
+.usage-account-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--portal-space-tight);
+  font-size: var(--portal-type-compact-size);
+  font-weight: var(--portal-weight-medium);
+}
+
+.usage-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-account-empty {
+  color: var(--portal-text-tertiary);
+  font-size: var(--portal-type-compact-size);
+}
+
+/* ── A window: label · bar · what's left · when it resets ── */
+
+.usage-limit-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(6rem, 1fr) 4.5rem minmax(4.5rem, auto);
+  align-items: center;
+  gap: var(--portal-space-compact);
+  min-height: 1.75rem;
+  font-size: var(--portal-type-compact-size);
+}
+
+.usage-limit-label {
+  overflow: hidden;
+  color: var(--portal-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-limit-left {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--portal-weight-medium);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.usage-limit-reset {
+  color: var(--portal-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.usage-limit-bar {
+  --usage-fill: var(--portal-surface-brand);
+
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  border-radius: var(--portal-radius-chip);
+  background: var(--portal-surface-control-pressed);
+  cursor: default;
+  outline: none;
+}
+
+.usage-limit-bar:focus-visible {
+  box-shadow: 0 0 0 2px var(--portal-surface-brand);
+}
+
+.usage-limit-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--usage-left);
+  border-radius: inherit;
+  background: var(--usage-fill);
+}
+
+/* Where even spending would leave the bar: a tick standing a little proud of it. */
+.usage-limit-pace {
+  position: absolute;
+  inset-block: -0.1875rem;
+  inset-inline-start: clamp(1px, var(--usage-pace), calc(100% - 1px));
+  width: 2px;
+  border-radius: 1px;
+  background: var(--portal-text-primary);
+  opacity: 0.7;
+  translate: -50% 0;
+}
+
+.usage-limit-row[data-tone='warn'] .usage-limit-bar {
+  --usage-fill: var(--portal-status-attention);
+}
+
+.usage-limit-row[data-tone='warn'] .usage-limit-left {
+  color: var(--portal-status-attention);
+}
+
+.usage-limit-row[data-tone='danger'] .usage-limit-left {
+  color: var(--portal-text-danger);
+}
+
+.usage-silent-note {
+  color: var(--portal-text-tertiary);
+  font-size: var(--portal-type-compact-size);
+}
+
+.usage-app-note-name {
+  color: var(--portal-text-secondary);
+  font-weight: var(--portal-weight-medium);
+}
+
+.usage-app-note-code {
+  font-family: var(--portal-font-mono);
+  font-size: var(--portal-type-caption-size);
+}
+
+/* The other-apps group opens with a little more air than the rhythm between cards. */
+.usage-stage > :not(.portal-page-header-sentinel) + .usage-group-head {
+  margin-top: calc(var(--portal-page-rhythm) * 2);
+}
+
+@media (max-width: 640px) {
+  .usage-limit-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .usage-limit-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .usage-limit-reset {
+    display: none;
+  }
+}

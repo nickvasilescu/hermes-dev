@@ -1,0 +1,204 @@
+/* Only the portal's direct conversation and its sibling dock carry this mode.
+   Keep the full-width message roots for errors, approval cards and hit testing;
+   paint only the prose. Wide columns still wrap at a readable measure. */
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_thread-content'] {
+  --message-measure: clamp(min(18rem, 86%), 74%, 36rem);
+  --message-gap: 0.25rem;
+  --portal-conversation-prompt-clearance: 0px;
+  --portal-conversation-turn-gap: var(--portal-space-compact);
+  --dt-line-height: 1.45;
+  padding-top: calc(var(--portal-stage-header-height) + var(--portal-space-compact));
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_turn-pair'],
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_response-group'] {
+  gap: var(--message-gap);
+}
+
+/* Separate speakers, not consecutive sends, pictures or reply parts. */
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_message-group'] {
+  padding-bottom: var(--message-gap);
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_message-group']:has([data-slot='aui_response-group']) {
+  padding-bottom: var(--portal-space-compact);
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_turn-pair']
+  > *
+  + [data-slot='aui_response-group'] {
+  margin-top: calc(var(--portal-space-compact) - var(--message-gap));
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_user-message-root'] {
+  --human-msg-line-height: var(--dt-line-height);
+  padding-block: 0;
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_user-bubble-actions'] {
+  width: fit-content;
+  max-width: var(--message-measure);
+  align-self: flex-end;
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_user-attachments'] {
+  align-self: flex-end;
+  max-width: var(--message-measure);
+  margin-bottom: 0;
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_user-message-root'] .composer-human-message {
+  padding: 0.375rem var(--portal-space-compact);
+  border-color: transparent;
+  border-radius: var(--portal-radius-frame);
+  background: var(--portal-surface-brand);
+  color: var(--portal-text-on-brand);
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_user-message-root']
+  .composer-human-message:hover {
+  background: var(--portal-surface-brand-hover);
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_assistant-message-content'] .aui-reply,
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='message-typing'] {
+  width: fit-content;
+  max-width: var(--message-measure);
+  margin-inline-end: auto;
+  padding: 0.4375rem var(--portal-space-compact);
+  border-radius: var(--portal-radius-frame);
+  background: color-mix(in srgb, var(--ui-base) 6%, var(--ui-chat-surface-background));
+  color: var(--portal-text-primary);
+  overflow-wrap: anywhere;
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_assistant-message-content']
+  .aui-reply
+  + .aui-reply {
+  margin-top: var(--message-gap);
+}
+
+/* A real status hint (provider wait, model loading) keeps its own label. */
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='message-typing'] {
+  display: flex;
+  align-items: center;
+  gap: var(--message-gap);
+  min-height: 2.125rem;
+  color: var(--portal-text-secondary);
+}
+
+[data-slot='message-typing'] > span {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--portal-radius-round);
+  background: currentColor;
+}
+
+@keyframes bot-chat-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.15rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-renderer-animations-paused]) [data-slot='message-typing'] > span {
+    animation: bot-chat-typing 1.2s ease-in-out infinite;
+  }
+
+  :root [data-slot='message-typing'] > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  :root [data-slot='message-typing'] > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+/* The fade inherits the surface radius and clips its children. A banner above the
+   body or a queued row makes a pill cut into the controls, even with a one-line draft. */
+:root
+  [data-slot='composer-dock'][data-chat-mode='messages']
+  [data-portal-composer]
+  [data-slot='composer-surface']:has(.portal-composer-body:not([data-expanded], [data-voice-active])) {
+  padding-block: 0.25rem;
+  padding-inline: 0.25rem;
+}
+
+:root
+  [data-slot='composer-dock'][data-chat-mode='messages']:not(:has([data-slot='composer-status-stack']))
+  [data-portal-composer]
+  [data-slot='composer-surface']:has(.portal-composer-body:only-child:not([data-expanded], [data-voice-active])):not(
+    :has(.portal-composer-queued, [data-slot='composer-attachments'])
+  ) {
+  border-radius: var(--portal-radius-round);
+}
+
+:root
+  [data-slot='composer-dock'][data-chat-mode='messages']
+  [data-portal-composer]
+  :is(.portal-composer-attach, .portal-composer-mic) {
+  border-radius: var(--portal-radius-round) !important;
+}
+
+/* The media frame sizes itself against its parent, so fit-content would
+   collapse a photo-only message while the image is loading. Don't put a
+   second card behind a lone picture or video. */
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_assistant-message-content']
+  .aui-reply:has([data-slot='aui_markdown-image'], [data-tool-media-paragraph], video, audio) {
+  width: 100%;
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  .aui-reply:has(> :only-child > [data-slot='aui_markdown-image']:only-child),
+:root [data-slot='thread'][data-chat-mode='messages'] .aui-reply:has(> [data-tool-media-paragraph]:only-child) {
+  padding: 0;
+  background: transparent;
+}
+
+:root [data-slot='thread'][data-chat-mode='messages'] .aui-reply [data-slot='aui_markdown-image'] {
+  margin-block: 0;
+}
+
+/* A landed reaction belongs under the near edge of the agent's bubble.
+   Keep the native hover, keyboard, branch picker and touch controls. */
+:root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_msg-footer'] > :last-child {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+:root
+  [data-slot='thread'][data-chat-mode='messages']
+  [data-slot='aui_message-group']:has([data-slot='aui_msg-footer']) {
+  padding-bottom: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root [data-slot='thread'][data-chat-mode='messages'] [data-slot='aui_thread-content'] [data-slot='aui_msg-actions'] {
+    min-height: 1.5rem;
+  }
+
+  :root
+    [data-slot='thread'][data-chat-mode='messages']
+    [data-slot='aui_thread-content']
+    [data-slot='aui_msg-actions']
+    button {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
